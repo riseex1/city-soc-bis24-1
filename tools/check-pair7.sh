@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-umask 077
+umask 022
 out="$RUNNER_TEMP/submission"
 mkdir -p "$out"
 cp HARDEN.md EVENTS.md "$out/"
 git worktree add --detach "$RUNNER_TEMP/before" 46c9ab0c0e8a0d3312347a6ed10e4ec80094882e
 docker network create city
+umask 077
 token=$(openssl rand -hex 32)
 key=$(openssl rand -hex 32)
 client=$(openssl rand -hex 32)
