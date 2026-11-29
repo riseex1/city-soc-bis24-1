@@ -1,0 +1,21 @@
+name: Verify hardening and package pair 7
+on:
+  push:
+    branches: [pair-7-verification]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tools/check-pair7.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pair-7-SOC
+          path: ${{ runner.temp }}/submission/
+          if-no-files-found: error
