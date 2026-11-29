@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!app/
+!app/**
+!citykit/
+!citykit/**
+!start.sh
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key
+**/*.sqlite*
+**/*.db

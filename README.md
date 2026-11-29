@@ -60,7 +60,8 @@ docker compose ps                # gateway, passport, transport — состоя
 cd ~/city/district-bank
 cp .env.example .env
 python3 -c "import secrets; print(secrets.token_hex(32))"
-nano .env                        # вставьте строку вместо «замените-меня» в SECRET_KEY, сохраните: Ctrl+O, Enter, Ctrl+X
+chmod 600 .env
+nano .env                        # задайте SECRET_KEY; для SOC скопируйте CLIENT_SECRET_SOC и NATS_TOKEN из локального .env ядра в OIDC_CLIENT_SECRET и NATS_TOKEN района
 docker compose up --build -d
 docker compose ps
 docker compose logs web          # журнал района: строки в формате JSON

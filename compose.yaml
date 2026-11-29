@@ -5,15 +5,19 @@ name: d8-soc
 services:
   web:
     build: .
+    user: "10001:10001"
     env_file: .env
     environment:
+      SECRET_KEY: ${SECRET_KEY:?Заполните SECRET_KEY в .env}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Заполните OIDC_CLIENT_SECRET в .env}
+      NATS_TOKEN: ${NATS_TOKEN:?Заполните NATS_TOKEN в .env}
       DATA_DIR: /data
     volumes:
       - data:/data           # база района (SQLite) переживает перезапуск
     # Порт наружу НЕ публикуется: в район ходят только через Шлюз (http://soc.city.localhost:8080)
     read_only: true          # файловая система контейнера только для чтения
     tmpfs:
-      - /tmp
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777,size=32m
     cap_drop: [ALL]          # без лишних привилегий ядра
     security_opt:
       - no-new-privileges:true
