@@ -1,0 +1,131 @@
+{
+  "realm": "city",
+  "enabled": true,
+  "displayName": "Цифровой город — Паспортный стол",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "LOGOUT",
+    "LOGOUT_ERROR"
+  ],
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "ru",
+    "en"
+  ],
+  "defaultLocale": "ru",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "roles": {
+    "realm": [
+      {
+        "name": "аналитик_soc"
+      },
+      {
+        "name": "житель"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "soc",
+      "name": "Район «Городской SOC»",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [
+        "http://soc.city.localhost:8080/auth/callback"
+      ],
+      "webOrigins": [
+        "http://soc.city.localhost:8080"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://soc.city.localhost:8080/*",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles → roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "secret": "${OIDC_CLIENT_SECRET}"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-soc",
+      "enabled": true,
+      "serviceAccountClientId": "soc",
+      "clientRoles": {
+        "realm-management": [
+          "view-events"
+        ]
+      }
+    },
+    {
+      "username": "analyst",
+      "firstName": "Demo",
+      "lastName": "analyst",
+      "email": "analyst@example.invalid",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "аналитик_soc"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "value": "${ANALYST_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "resident",
+      "firstName": "Demo",
+      "lastName": "resident",
+      "email": "resident@example.invalid",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "житель"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "temporary": false,
+          "value": "${RESIDENT_PASSWORD}"
+        }
+      ]
+    }
+  ]
+}

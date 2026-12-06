@@ -1,0 +1,52 @@
+name: soc-snapshot
+services:
+  web:
+    build: ..
+    user: "10001:10001"
+    environment:
+      DATA_DIR: /data
+      PUBLIC_URL: http://soc.city.localhost:8080
+      OIDC_ISSUER: http://auth.city.localhost:8080/realms/city
+      OIDC_CLIENT_ID: soc
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      NATS_URL: nats://transport:4222
+      NATS_TOKEN: ${NATS_TOKEN:?}
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,mode=1777,size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["data:/data"]
+    mem_limit: 256m
+  transport:
+    image: nats:2.10.26-alpine
+    user: "65534:65534"
+    command: ["--auth", "${NATS_TOKEN:?}"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  passport:
+    image: quay.io/keycloak/keycloak:26.0.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://auth.city.localhost:8080
+      KC_PROXY_HEADERS: xforwarded
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:?}
+      RESIDENT_PASSWORD: ${RESIDENT_PASSWORD:?}
+    volumes:
+      - ./city-realm.json:/opt/keycloak/data/import/city-realm.json:ro
+      - passport-data:/opt/keycloak/data
+  gateway:
+    image: caddy:2.8.4-alpine
+    user: "65534:65534"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    tmpfs: ["/config:mode=1777", "/data:mode=1777"]
+    read_only: true
+    networks:
+      default:
+        aliases: [auth.city.localhost]
+volumes:
+  data: {}
+  passport-data: {}
