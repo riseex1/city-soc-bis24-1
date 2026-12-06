@@ -1,0 +1,39 @@
+name: Verify release snapshot
+on:
+  push:
+    branches: [pair-8-verification]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash verify/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pair-8-SOC
+          path: ${{ runner.temp }}/Pair-8-SOC/
+          if-no-files-found: error
+  tag:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create immutable release reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if found=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/snapshot-v1.0" --jq .object.sha 2>/dev/null); then
+            test "$found" = "e4e0701ffddddc9de7d2c512f6256841d7ecb681"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/snapshot-v1.0 -f sha=e4e0701ffddddc9de7d2c512f6256841d7ecb681 --silent
+          fi
